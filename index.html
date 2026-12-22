@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#f7f4ed" />
+  <title>橫濱拉麵｜線上點餐</title>
+  <style>
+    :root {
+      --ink: #1f211e;
+      --muted: #777a72;
+      --paper: #f7f4ed;
+      --surface: #fffefa;
+      --line: #e7e3d9;
+      --orange: #e65c2f;
+      --orange-dark: #c94720;
+      --green: #525c45;
+      --serif: "Noto Serif TC", "Songti TC", Georgia, serif;
+      --sans: "Noto Sans TC", "Microsoft JhengHei", system-ui, sans-serif;
+      --shadow: 0 18px 50px rgba(35, 31, 25, .08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: 96px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .site-header { position: sticky; top: 0; z-index: 20; background: rgba(247,244,237,.92); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(31,33,30,.08); }
+    .header-inner { max-width: 1240px; height: 76px; margin: auto; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+    .brand { display: inline-flex; align-items: center; gap: 12px; color: inherit; text-decoration: none; flex-shrink: 0; }
+    .brand-stamp { display: grid; place-items: center; width: 42px; height: 42px; background: var(--orange); color: white; font-size: 22px; font-weight: 900; letter-spacing: -3px; border-radius: 2px; }
+    .brand-copy { display: grid; line-height: 1.05; }
+    .brand-copy strong { font-family: var(--serif); font-size: 20px; letter-spacing: .12em; }
+    .brand-copy small { margin-top: 5px; color: var(--muted); font: 9px/1 var(--sans); letter-spacing: .23em; }
+    .header-nav { display: flex; align-items: center; gap: 32px; }
+    .header-nav a { color: #565850; text-decoration: none; font-size: 13px; transition: color .2s; }
+    .header-nav a:hover { color: var(--orange); }
+    .cart-trigger { display: inline-flex; align-items: center; gap: 9px; min-height: 43px; padding: 0 17px; color: white; background: var(--ink); border: 0; border-radius: 2px; font-size: 13px; transition: background .2s, transform .2s; }
+    .cart-trigger:hover { background: var(--orange); transform: translateY(-1px); }
+    .cart-count { display: grid; place-items: center; width: 20px; height: 20px; background: var(--orange); color: white; border-radius: 50%; font-size: 11px; font-weight: 700; }
+    .hero { position: relative; overflow: hidden; background: #252721; color: #fbf6e9; min-height: 490px; }
+    .hero::before { content: ""; position: absolute; inset: 0 0 0 43%; opacity: .74; background-image: linear-gradient(90deg,#252721 0%,rgba(37,39,33,.28) 35%,rgba(37,39,33,.12) 100%),url("menu-photo.svg"); background-size: cover, 245% auto; background-position: center, 10% 18%; }
+    .hero::after { content: "横浜"; position: absolute; right: 6.5%; bottom: -87px; color: rgba(255,255,255,.055); font-family: var(--serif); font-weight: 900; font-size: clamp(190px,29vw,390px); line-height: 1; letter-spacing: -.16em; pointer-events: none; }
+    .hero-inner { position: relative; z-index: 1; max-width: 1240px; min-height: 490px; padding: 72px 28px 76px; margin: auto; display: flex; align-items: center; }
+    .hero-copy { max-width: 510px; }
+    .eyebrow { display: inline-flex; align-items: center; gap: 10px; color: #ef8d67; font-size: 11px; letter-spacing: .22em; font-weight: 700; text-transform: uppercase; }
+    .eyebrow::before { content: ""; width: 25px; height: 1px; background: currentColor; }
+    .hero h1 { margin: 21px 0 17px; font-family: var(--serif); font-size: clamp(42px,6vw,68px); line-height: 1.24; letter-spacing: .08em; font-weight: 700; }
+    .hero h1 span { color: #f17a4d; }
+    .hero-copy p { max-width: 420px; margin: 0; color: #c4c4b9; font-size: 14px; line-height: 2; letter-spacing: .04em; }
+    .hero-actions { display: flex; align-items: center; gap: 22px; margin-top: 31px; }
+    .primary-link { display: inline-flex; align-items: center; gap: 14px; padding: 14px 19px; color: white; background: var(--orange); text-decoration: none; font-size: 13px; transition: background .2s, transform .2s; }
+    .primary-link:hover { background: var(--orange-dark); transform: translateY(-2px); }
+    .hero-note { display: flex; align-items: center; gap: 8px; color: #c5c5ba; font-size: 11px; letter-spacing: .05em; }
+    .hero-note svg { color: #e68a60; }
+    .service-strip { max-width: 1184px; margin: -25px auto 0; padding: 0 28px; position: relative; z-index: 2; }
+    .service-inner { min-height: 82px; padding: 20px 28px; display: grid; grid-template-columns: repeat(3,1fr); background: var(--surface); box-shadow: var(--shadow); }
+    .service-item { display: flex; align-items: center; justify-content: center; gap: 12px; border-right: 1px solid var(--line); }
+    .service-item:last-child { border: 0; }
+    .service-icon { width: 35px; height: 35px; display: grid; place-items: center; background: #f6eee5; color: var(--orange); border-radius: 50%; }
+    .service-item strong { display: block; font-size: 12px; font-weight: 700; }
+    .service-item small { display: block; margin-top: 4px; color: var(--muted); font-size: 10px; }
+    main { max-width: 1240px; margin: auto; padding: 77px 28px 100px; }
+    .menu-heading { display: flex; justify-content: space-between; align-items: end; gap: 20px; margin-bottom: 25px; }
+    .section-kicker { margin: 0 0 8px; color: var(--orange); font-size: 10px; font-weight: 800; letter-spacing: .24em; }
+    .menu-heading h2 { margin: 0; font-family: var(--serif); font-size: 34px; letter-spacing: .12em; }
+    .menu-heading p { margin: 0 0 3px; color: var(--muted); font-size: 12px; }
+    .menu-toolbar { position: sticky; top: 75px; z-index: 10; display: flex; align-items: center; justify-content: space-between; gap: 20px; padding: 14px 0 17px; background: rgba(247,244,237,.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--line); }
+    .category-list { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+    .category-button { border: 1px solid transparent; padding: 9px 14px; color: #707269; background: transparent; border-radius: 2px; font-size: 12px; transition: all .18s; }
+    .category-button:hover { color: var(--orange); }
+    .category-button.active { color: white; background: var(--ink); }
+    .search-box { position: relative; flex-shrink: 0; }
+    .search-box svg { position: absolute; top: 10px; left: 12px; color: #8e8e85; pointer-events: none; }
+    .search-box input { width: 186px; height: 38px; padding: 0 12px 0 37px; outline: 0; border: 1px solid var(--line); border-radius: 2px; background: var(--surface); font-size: 12px; transition: border .2s; }
+    .search-box input:focus { border-color: #b7aa99; }
+    .menu-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 19px; padding-top: 24px; }
+    .product-card { min-width: 0; background: var(--surface); border: 1px solid #ece8df; transition: transform .22s, box-shadow .22s; }
+    .product-card:hover { transform: translateY(-4px); box-shadow: 0 14px 32px rgba(35,31,25,.09); }
+    .product-photo { position: relative; aspect-ratio: 1.62; overflow: hidden; background-color: #d7d2c7; background-image: linear-gradient(0deg,rgba(18,20,18,.16),transparent 36%),url("menu-photo.svg"); background-size: 100% 100%,500% auto; background-repeat: no-repeat; }
+    .product-badge { position: absolute; top: 12px; left: 12px; padding: 5px 8px; color: white; background: var(--orange); font-size: 9px; letter-spacing: .08em; }
+    .product-body { padding: 14px 15px 15px; }
+    .product-title-row { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .product-title-row h3 { margin: 0; font-family: var(--serif); font-size: 16px; letter-spacing: .04em; }
+    .product-price { flex-shrink: 0; font-size: 14px; font-weight: 750; }
+    .product-price small { margin-right: 2px; color: var(--muted); font-size: 10px; font-weight: 500; }
+    .product-subtitle { min-height: 18px; margin: 5px 0 13px; color: #8a8a81; font-size: 10px; letter-spacing: .03em; }
+    .add-button { display: flex; align-items: center; justify-content: center; gap: 7px; width: 100%; height: 37px; border: 1px solid #ded9cf; color: #464840; background: transparent; font-size: 11px; transition: all .18s; }
+    .add-button:hover { border-color: var(--orange); color: var(--orange); background: #fff8f3; }
+    .extras-section { margin-top: 69px; scroll-margin-top: 150px; }
+    .extras-section .menu-heading { margin-bottom: 20px; }
+    .extra-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; }
+    .extra-card { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px; background: var(--surface); border: 1px solid #ece8df; }
+    .extra-card h3 { margin: 0; font-size: 13px; font-weight: 650; }
+    .extra-card .extra-price { display: block; margin-top: 5px; color: var(--muted); font-size: 11px; }
+    .extra-add { flex-shrink: 0; width: 33px; height: 33px; border: 1px solid #ded9cf; color: var(--orange); background: transparent; font-size: 20px; line-height: 1; transition: all .18s; }
+    .extra-add:hover { color: white; border-color: var(--orange); background: var(--orange); }
+    .empty-search { grid-column: 1/-1; padding: 50px 20px; color: var(--muted); text-align: center; background: var(--surface); border: 1px dashed var(--line); }
+    .cart-summary { margin-top: 70px; padding: 30px 34px; display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 20px; background: #e9e6dc; scroll-margin-top: 150px; }
+    .cart-summary h2 { margin: 0; font-family: var(--serif); font-size: 24px; letter-spacing: .1em; }
+    .cart-summary p { margin: 6px 0 0; color: #72746b; font-size: 12px; }
+    .summary-right { display: flex; align-items: center; gap: 24px; }
+    .summary-total { text-align: right; }
+    .summary-total small { display: block; color: var(--muted); font-size: 10px; }
+    .summary-total strong { display: block; margin-top: 3px; font-size: 22px; }
+    .checkout-button { min-width: 155px; padding: 14px 18px; color: white; border: 0; background: var(--orange); font-size: 12px; transition: background .2s; }
+    .checkout-button:hover { background: var(--orange-dark); }
+    .checkout-button:disabled { cursor: not-allowed; opacity: .48; }
+    footer { padding: 36px 28px; color: #c8c8be; background: #252721; }
+    .footer-inner { max-width: 1184px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+    .footer-brand { color: #f4efe4; font-family: var(--serif); font-size: 16px; letter-spacing: .13em; }
+    footer p { margin: 6px 0 0; font-size: 10px; letter-spacing: .05em; }
+    .footer-hours { font-size: 11px; text-align: right; line-height: 1.8; }
+    .mobile-cart { display: none; }
+    .overlay { position: fixed; inset: 0; z-index: 50; display: none; background: rgba(20,21,18,.48); }
+    .overlay.open { display: block; }
+    .drawer { position: absolute; top: 0; right: 0; width: min(460px,100%); height: 100%; display: flex; flex-direction: column; background: var(--paper); box-shadow: -15px 0 50px rgba(0,0,0,.14); animation: slide-in .24s ease-out; }
+    @keyframes slide-in { from { transform: translateX(24px); opacity: .7; } to { transform: translateX(0); opacity: 1; } }
+    .drawer-head { display: flex; justify-content: space-between; align-items: center; padding: 24px 25px; border-bottom: 1px solid var(--line); }
+    .drawer-head h2 { margin: 0; font-family: var(--serif); font-size: 23px; letter-spacing: .1em; }
+    .close-button { width: 36px; height: 36px; border: 1px solid var(--line); color: var(--ink); background: transparent; font-size: 19px; }
+    .cart-items { flex: 1; overflow: auto; padding: 15px 25px; }
+    .cart-empty { height: 100%; display: grid; place-content: center; gap: 8px; color: var(--muted); text-align: center; font-size: 12px; }
+    .cart-empty strong { color: var(--ink); font-family: var(--serif); font-size: 20px; }
+    .cart-line { display: grid; grid-template-columns: 1fr auto; gap: 12px; padding: 17px 0; border-bottom: 1px solid var(--line); }
+    .cart-line h3 { margin: 0; font-family: var(--serif); font-size: 15px; }
+    .cart-line small { display: block; margin-top: 5px; color: var(--muted); font-size: 10px; }
+    .cart-line-price { font-size: 13px; font-weight: 700; }
+    .quantity-control { display: flex; align-items: center; gap: 10px; margin-top: 11px; }
+    .quantity-control button { width: 25px; height: 25px; border: 1px solid #d9d4ca; color: var(--ink); background: var(--surface); }
+    .quantity-control span { min-width: 14px; font-size: 11px; text-align: center; }
+    .drawer-bottom { padding: 20px 25px 24px; border-top: 1px solid var(--line); background: var(--surface); }
+    .drawer-total { display: flex; justify-content: space-between; margin-bottom: 15px; font-size: 13px; }
+    .drawer-total strong { font-size: 18px; }
+    .drawer-bottom .checkout-button { width: 100%; }
+    .modal-wrap { position: fixed; inset: 0; z-index: 60; display: none; place-items: center; padding: 20px; background: rgba(20,21,18,.54); }
+    .modal-wrap.open { display: grid; }
+    .checkout-modal, .success-modal { width: min(480px,100%); max-height: 92vh; overflow: auto; padding: 28px; background: var(--paper); box-shadow: 0 20px 70px rgba(0,0,0,.22); animation: modal-in .18s ease-out; }
+    @keyframes modal-in { from { transform: translateY(8px); opacity: .6; } to { transform: translateY(0); opacity: 1; } }
+    .modal-top { display: flex; justify-content: space-between; align-items: start; gap: 15px; margin-bottom: 23px; }
+    .modal-top h2 { margin: 0; font-family: var(--serif); font-size: 25px; letter-spacing: .1em; }
+    .modal-top p { margin: 6px 0 0; color: var(--muted); font-size: 11px; }
+    .form-field { display: block; margin-top: 15px; }
+    .form-field > span { display: block; margin-bottom: 7px; font-size: 11px; font-weight: 700; }
+    .form-field input, .form-field select { width: 100%; height: 43px; padding: 0 12px; border: 1px solid var(--line); outline: 0; color: var(--ink); background: var(--surface); font-size: 12px; }
+    .form-field input:focus, .form-field select:focus { border-color: #b7aa99; }
+    .order-total-preview { display: flex; justify-content: space-between; margin: 22px 0 16px; padding: 14px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); font-size: 12px; }
+    .order-total-preview strong { font-size: 17px; }
+    .modal-submit { width: 100%; }
+    .modal-close-row { display: flex; justify-content: center; margin-top: 11px; }
+    .text-button { border: 0; padding: 7px; color: var(--muted); background: transparent; font-size: 11px; }
+    .success-modal { padding: 38px 30px; text-align: center; }
+    .success-mark { display: grid; place-items: center; width: 56px; height: 56px; margin: 0 auto 17px; color: white; background: var(--green); border-radius: 50%; font-size: 26px; }
+    .success-modal h2 { margin: 0; font-family: var(--serif); font-size: 28px; letter-spacing: .1em; }
+    .success-modal p { color: var(--muted); font-size: 12px; line-height: 1.9; }
+    .order-number { display: inline-block; margin: 8px 0 15px; padding: 10px 18px; color: var(--orange-dark); background: #fff0e8; font-weight: 800; letter-spacing: .12em; }
+    .success-modal .checkout-button { width: 100%; }
+    .toast { position: fixed; bottom: 28px; left: 50%; z-index: 90; padding: 12px 18px; color: white; background: var(--ink); box-shadow: var(--shadow); font-size: 12px; opacity: 0; transform: translate(-50%,12px); pointer-events: none; transition: all .22s; }
+    .toast.show { opacity: 1; transform: translate(-50%,0); }
+    @media (max-width: 980px) {
+      .menu-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .extra-grid { grid-template-columns: repeat(3,minmax(0,1fr)); }
+      .header-nav { gap: 18px; }
+      .hero::before { left: 35%; opacity: .6; }
+    }
+    @media (max-width: 700px) {
+      .header-inner { height: 66px; padding: 0 18px; }
+      .brand-stamp { width: 37px; height: 37px; font-size: 20px; }
+      .brand-copy strong { font-size: 18px; }
+      .header-nav { display: none; }
+      .cart-trigger { min-height: 39px; padding: 0 12px; }
+      .hero { min-height: 480px; }
+      .hero::before { inset: 0; opacity: .44; background-image: linear-gradient(90deg,rgba(29,31,27,.96) 0%,rgba(29,31,27,.68) 62%,rgba(29,31,27,.36) 100%),url("menu-photo.svg"); background-size: cover, 310% auto; background-position: center, 8% 15%; }
+      .hero-inner { min-height: 480px; padding: 62px 22px 78px; }
+      .hero h1 { font-size: clamp(42px,11vw,58px); }
+      .hero-copy p { max-width: 340px; font-size: 13px; }
+      .hero-note { font-size: 10px; }
+      .service-strip { padding: 0 14px; margin-top: -24px; }
+      .service-inner { padding: 15px 9px; min-height: 77px; }
+      .service-item { gap: 7px; }
+      .service-icon { width: 29px; height: 29px; }
+      .service-icon svg { width: 15px; height: 15px; }
+      .service-item strong { font-size: 10px; }
+      .service-item small { font-size: 8px; }
+      main { padding: 58px 17px 90px; }
+      .menu-heading { display: block; margin-bottom: 18px; }
+      .menu-heading h2 { font-size: 29px; }
+      .menu-heading > p { margin-top: 8px; }
+      .menu-toolbar { top: 65px; display: block; padding: 9px 0 12px; }
+      .category-list { flex-wrap: nowrap; gap: 4px; overflow-x: auto; padding-bottom: 9px; scrollbar-width: none; }
+      .category-list::-webkit-scrollbar { display: none; }
+      .category-button { flex: 0 0 auto; padding: 8px 11px; font-size: 11px; }
+      .search-box input { width: 100%; height: 36px; }
+      .search-box svg { top: 9px; }
+      .menu-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; padding-top: 16px; }
+      .product-photo { aspect-ratio: 1.25; }
+      .product-body { padding: 11px 10px 11px; }
+      .product-title-row { display: block; }
+      .product-title-row h3 { font-size: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .product-price { display: block; margin-top: 6px; font-size: 13px; }
+      .product-subtitle { min-height: 15px; margin: 4px 0 10px; font-size: 9px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      .add-button { height: 34px; }
+      .product-badge { top: 8px; left: 8px; padding: 4px 6px; font-size: 8px; }
+      .extras-section { margin-top: 52px; }
+      .extra-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+      .extra-card { padding: 13px 11px; }
+      .extra-card h3 { font-size: 12px; }
+      .extra-add { width: 30px; height: 30px; }
+      .cart-summary { margin: 52px 0 0; padding: 23px 19px; grid-template-columns: 1fr; gap: 18px; }
+      .cart-summary h2 { font-size: 21px; }
+      .summary-right { justify-content: space-between; }
+      .checkout-button { min-width: 145px; }
+      footer { padding: 30px 20px 90px; }
+      .footer-inner { align-items: start; }
+      .footer-hours { font-size: 10px; }
+      .mobile-cart { position: fixed; right: 14px; bottom: 14px; left: 14px; z-index: 30; display: flex; align-items: center; justify-content: space-between; min-height: 55px; padding: 0 18px; border: 0; color: white; background: var(--ink); box-shadow: 0 9px 30px rgba(0,0,0,.2); text-align: left; }
+      .mobile-cart span { font-size: 12px; }
+      .mobile-cart strong { font-size: 14px; }
+      .toast { bottom: 82px; width: max-content; max-width: calc(100% - 32px); }
+    }
+    @media (max-width: 370px) {
+      .service-inner { padding-left: 4px; padding-right: 4px; }
+      .service-item { gap: 4px; }
+      .service-icon { display: none; }
+      .product-title-row h3 { font-size: 13px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" aria-label="橫濱拉麵首頁">
+        <span class="brand-stamp">横浜</span>
+        <span class="brand-copy"><strong>橫濱拉麵</strong><small>YOKOHAMA RAMEN</small></span>
+      </a>
+      <nav class="header-nav" aria-label="主要導覽">
+        <a href="#menu">線上菜單</a><a href="#extras">加點配料</a><a href="#pickup">取餐資訊</a>
+      </nav>
+      <button class="cart-trigger" type="button" data-open-cart aria-label="開啟購物車">
+        <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M3 4h2l2.2 11.1a2 2 0 0 0 2 1.6h8.7a2 2 0 0 0 2-1.6L21 8H6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="10" cy="20" r="1.3" fill="currentColor"/><circle cx="18" cy="20" r="1.3" fill="currentColor"/></svg>
+        <span>購物車</span><span class="cart-count" data-cart-count>0</span>
+      </button>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <span class="eyebrow">YOKOHAMA RAMEN · TAIWAN</span>
+        <h1>一碗濃厚，<br><span>剛剛好的</span>幸福。</h1>
+        <p>以豚骨慢熬出濃郁湯頭，搭配每日準備的新鮮食材。選一碗喜歡的，熱騰騰為你現做。</p>
+        <div class="hero-actions">
+          <a class="primary-link" href="#menu">開始點餐 <span aria-hidden="true">→</span></a>
+          <span class="hero-note"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 21s7-4.3 7-11a7 7 0 1 0-14 0c0 6.7 7 11 7 11Z" stroke="currentColor" stroke-width="1.6"/><circle cx="12" cy="10" r="2.2" stroke="currentColor" stroke-width="1.6"/></svg> 南投・埔里店</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="service-strip" aria-label="服務資訊">
+    <div class="service-inner">
+      <div class="service-item"><span class="service-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M4 12h16M6 8h12M8 4h8M6 16h12M8 20h8" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><span><strong>現點現做</strong><small>湯頭每日慢火熬煮</small></span></div>
+      <div class="service-item"><span class="service-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 7h11v10H3zM14 10h4l3 3v4h-7z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="7.5" cy="18" r="1.7" fill="currentColor"/><circle cx="17.5" cy="18" r="1.7" fill="currentColor"/></svg></span><span><strong>線上預訂</strong><small>選好時間，到店即取</small></span></div>
+      <div class="service-item"><span class="service-icon"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 3 4 6v5c0 5.2 3.4 8.6 8 10 4.6-1.4 8-4.8 8-10V6l-8-3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path d="m8.5 12 2.3 2.2 4.8-5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><strong>安心付款</strong><small>到店付款，輕鬆取餐</small></span></div>
+    </div>
+  </div>
+
+  <main>
+    <section id="menu">
+      <div class="menu-heading">
+        <div><p class="section-kicker">OUR MENU</p><h2>拉麵選擇</h2></div>
+        <p>每一碗都是現點現煮，請趁熱享用。</p>
+      </div>
+      <div class="menu-toolbar">
+        <div class="category-list" role="group" aria-label="商品分類">
+          <button class="category-button active" type="button" data-filter="all">全部拉麵</button>
+          <button class="category-button" type="button" data-filter="popular">人氣推薦</button>
+          <button class="category-button" type="button" data-filter="classic">經典拉麵</button>
+          <button class="category-button" type="button" data-filter="spicy">辛香風味</button>
+        </div>
+        <label class="search-box"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.7" stroke="currentColor" stroke-width="1.7"/><path d="m16 16 4.3 4.3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><input type="search" id="menu-search" placeholder="搜尋拉麵" aria-label="搜尋拉麵" /></label>
+      </div>
+      <div class="menu-grid" id="menu-grid" aria-live="polite"></div>
+    </section>
+
+    <section class="extras-section" id="extras">
+      <div class="menu-heading"><div><p class="section-kicker">MAKE IT YOURS</p><h2>加點配料</h2></div><p>再加一點喜歡的，讓這碗更滿足。</p></div>
+      <div class="extra-grid" id="extra-grid"></div>
+    </section>
+
+    <section class="cart-summary" id="pickup">
+      <div><h2>取餐前，先確認你的選擇</h2><p>選擇取餐時間並留下聯絡資料，我們會為你準備好餐點。</p></div>
+      <div class="summary-right"><div class="summary-total"><small>目前訂單金額</small><strong data-summary-total>NT$ 0</strong></div><button type="button" class="checkout-button" data-checkout disabled>前往填寫取餐資料&nbsp; →</button></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="footer-inner">
+      <div><div class="footer-brand">橫濱拉麵 YOKOHAMA</div><p>一碗用心熬煮的日常。</p></div>
+      <div class="footer-hours">埔里店｜南投縣埔里鎮<br>營業資訊以店家公告為準</div>
+    </div>
+  </footer>
+
+  <button class="mobile-cart" type="button" data-open-cart><span>查看購物車・<strong data-mobile-count>0 件</strong></span><strong data-mobile-total>NT$ 0&nbsp; →</strong></button>
+
+  <div class="overlay" id="cart-overlay" aria-hidden="true">
+    <aside class="drawer" role="dialog" aria-modal="true" aria-labelledby="drawer-title">
+      <div class="drawer-head"><h2 id="drawer-title">你的購物車</h2><button class="close-button" type="button" data-close-cart aria-label="關閉購物車">×</button></div>
+      <div class="cart-items" id="cart-items"></div>
+      <div class="drawer-bottom"><div class="drawer-total"><span>訂單小計</span><strong data-drawer-total>NT$ 0</strong></div><button class="checkout-button" type="button" data-checkout disabled>填寫取餐資料&nbsp; →</button></div>
+    </aside>
+  </div>
+
+  <div class="modal-wrap" id="checkout-wrap" aria-hidden="true">
+    <form class="checkout-modal" id="checkout-form">
+      <div class="modal-top"><div><h2>取餐資料</h2><p>填寫聯絡方式與預計取餐時間</p></div><button class="close-button" type="button" data-close-checkout aria-label="關閉">×</button></div>
+      <label class="form-field"><span>取餐人姓名</span><input name="name" autocomplete="name" required placeholder="請輸入姓名" /></label>
+      <label class="form-field"><span>聯絡電話</span><input name="phone" autocomplete="tel" type="tel" required pattern="[0-9+()\- ]{8,18}" placeholder="請輸入手機或市話" /></label>
+      <label class="form-field"><span>預計取餐時間</span><select name="pickup" required><option value="">請選擇時段</option><option>盡快取餐（約 25 分鐘）</option><option>11:30 – 12:00</option><option>12:00 – 12:30</option><option>12:30 – 13:00</option><option>17:30 – 18:00</option><option>18:00 – 18:30</option><option>18:30 – 19:00</option><option>19:00 – 19:30</option></select></label>
+      <label class="form-field"><span>備註（選填）</span><input name="note" placeholder="例如：不要香菜、少辣" /></label>
+      <div class="order-total-preview"><span>到店付款・訂單金額</span><strong data-modal-total>NT$ 0</strong></div>
+      <button class="checkout-button modal-submit" type="submit">確認送出訂單&nbsp; →</button>
+      <div class="modal-close-row"><button class="text-button" type="button" data-close-checkout>返回繼續點餐</button></div>
+    </form>
+  </div>
+
+  <div class="modal-wrap" id="success-wrap" aria-hidden="true">
+    <div class="success-modal" role="dialog" aria-modal="true" aria-labelledby="success-title">
+      <span class="success-mark" aria-hidden="true">✓</span><h2 id="success-title">訂單已送出</h2><p>謝謝你的預訂！請在選定的時間到橫濱拉麵埔里店取餐並付款。</p><div class="order-number" data-order-number>YR-000000</div><p data-success-details></p><button class="checkout-button" type="button" data-finish>完成</button>
+    </div>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    const menuItems = [
+      { id: 'ebi-king', name: '究極海老王拉麵', price: 300, category: 'popular', desc: '濃郁海老風味・鮮甜濃厚', badge: '人氣推薦', pos: '10% 13%' },
+      { id: 'spicy-miso', name: '麻辣味噌拉麵', price: 300, category: 'spicy', desc: '辛香味噌湯底・香麻過癮', badge: '辛香濃郁', pos: '37% 23%' },
+      { id: 'bamboo', name: '茭白筍拉麵', price: 300, category: 'popular', desc: '炙燒白筍・搭配醇厚豚骨', badge: '人氣 No.2', pos: '66% 19%' },
+      { id: 'salt-pork', name: '塩豚蔥花拉麵', price: 240, category: 'popular', desc: '鹽味清湯・滿滿蔥香', badge: '人氣 No.1', pos: '96% 5%' },
+      { id: 'garlic-chashu', name: '豚骨叉燒大蒜拉麵', price: 300, category: 'popular', desc: '蒜香豚骨・厚切叉燒', badge: '人氣 No.3', pos: '92% 30%' },
+      { id: 'cilantro', name: '香菜拉麵', price: 260, category: 'classic', desc: '香菜清香・日式豚骨', pos: '6% 62%' },
+      { id: 'black-garlic', name: '黑蒜拉麵', price: 230, category: 'classic', desc: '焦香黑蒜油・濃醇順口', pos: '25% 62%' },
+      { id: 'hell', name: '地獄拉麵', price: 230, category: 'spicy', desc: '層層堆疊的辣度・熱力全開', badge: '辣度推薦', pos: '45% 62%' },
+      { id: 'spicy-pork', name: '辛味豚拉麵', price: 210, category: 'spicy', desc: '微辣豚骨湯・香氣十足', pos: '63% 62%' },
+      { id: 'miso', name: '味噌拉麵', price: 200, category: 'classic', desc: '日式味噌湯底・溫潤甘醇', pos: '6% 81%' },
+      { id: 'tonkotsu', name: '豚骨拉麵', price: 190, category: 'classic', desc: '經典豚骨湯・每日慢火熬煮', pos: '25% 81%' },
+      { id: 'tonkotsu-shoyu', name: '豚骨醬油拉麵', price: 190, category: 'classic', desc: '豚骨與醬油的經典交會', pos: '45% 81%' },
+      { id: 'shoyu', name: '醬油拉麵', price: 170, category: 'classic', desc: '清爽醬油湯・細緻回甘', pos: '63% 81%' }
+    ];
+    const extras = [
+      { id: 'extra-noodles', name: '加麵', price: 30 },
+      { id: 'soft-egg', name: '溏心蛋（1枚）', price: 30 },
+      { id: 'corn', name: '玉米', price: 40 },
+      { id: 'nori', name: '海苔', price: 40 },
+      { id: 'bamboo-shoot', name: '筍干', price: 70 },
+      { id: 'chashu', name: '叉燒（加量）', price: 120 }
+    ];
+    const cart = new Map();
+    let activeFilter = 'all';
+    let toastTimer;
+    const money = amount => `NT$ ${amount.toLocaleString('zh-TW')}`;
+    const allItems = [...menuItems, ...extras];
+    const byId = new Map(allItems.map(item => [item.id, item]));
+    const menuGrid = document.querySelector('#menu-grid');
+    const extraGrid = document.querySelector('#extra-grid');
+
+    function renderMenu() {
+      const query = document.querySelector('#menu-search').value.trim().toLowerCase();
+      const visible = menuItems.filter(item => {
+        const filterMatch = activeFilter === 'all' || (activeFilter === 'popular' ? item.badge?.includes('人氣') : item.category === activeFilter);
+        return filterMatch && (!query || `${item.name} ${item.desc}`.toLowerCase().includes(query));
+      });
+      if (!visible.length) {
+        menuGrid.innerHTML = '<div class="empty-search">找不到符合的品項，試試其他關鍵字吧。</div>';
+        return;
+      }
+      menuGrid.innerHTML = visible.map(item => `<article class="product-card">
+        <div class="product-photo" style="background-position: 0 0, ${item.pos}" role="img" aria-label="${item.name}拉麵照片">${item.badge ? `<span class="product-badge">${item.badge}</span>` : ''}</div>
+        <div class="product-body"><div class="product-title-row"><h3 title="${item.name}">${item.name}</h3><span class="product-price"><small>NT$</small>${item.price}</span></div>
+        <p class="product-subtitle">${item.desc}</p><button class="add-button" type="button" data-add="${item.id}"><span>＋</span> 加入購物車</button></div>
+      </article>`).join('');
+    }
+    function renderExtras() {
+      extraGrid.innerHTML = extras.map(item => `<article class="extra-card"><div><h3>${item.name}</h3><span class="extra-price">${money(item.price)}</span></div><button class="extra-add" type="button" data-add="${item.id}" aria-label="加入${item.name}">＋</button></article>`).join('');
+    }
+    function cartCount() { return [...cart.values()].reduce((sum, line) => sum + line.qty, 0); }
+    function cartTotal() { return [...cart.values()].reduce((sum, line) => sum + line.qty * line.item.price, 0); }
+    function renderCart() {
+      const count = cartCount(), total = cartTotal();
+      document.querySelectorAll('[data-cart-count]').forEach(el => el.textContent = count);
+      document.querySelector('[data-mobile-count]').textContent = `${count} 件`;
+      document.querySelector('[data-summary-total]').textContent = money(total);
+      document.querySelector('[data-drawer-total]').textContent = money(total);
+      document.querySelector('[data-modal-total]').textContent = money(total);
+      document.querySelector('[data-mobile-total]').textContent = `${money(total)}　→`;
+      document.querySelectorAll('[data-checkout]').forEach(button => button.disabled = count === 0);
+      const cartItems = document.querySelector('#cart-items');
+      if (!count) {
+        cartItems.innerHTML = '<div class="cart-empty"><strong>購物車還是空的</strong><span>挑一碗喜歡的拉麵，開始這一餐吧。</span></div>';
+      } else {
+        cartItems.innerHTML = [...cart.values()].map(({item,qty}) => `<div class="cart-line"><div><h3>${item.name}</h3><small>${money(item.price)} / 份</small><div class="quantity-control"><button type="button" data-qty="${item.id}" data-delta="-1" aria-label="減少${item.name}">−</button><span>${qty}</span><button type="button" data-qty="${item.id}" data-delta="1" aria-label="增加${item.name}">＋</button></div></div><span class="cart-line-price">${money(item.price * qty)}</span></div>`).join('');
+      }
+    }
+    function showToast(message) {
+      const toast = document.querySelector('#toast');
+      toast.textContent = message; toast.classList.add('show');
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => toast.classList.remove('show'), 1900);
+    }
+    function addToCart(id) {
+      const item = byId.get(id);
+      if (!item) return;
+      const current = cart.get(id);
+      cart.set(id, {item, qty: (current?.qty || 0) + 1});
+      renderCart(); showToast(`已加入「${item.name}」`);
+    }
+    function changeQty(id, delta) {
+      const current = cart.get(id);
+      if (!current) return;
+      const qty = current.qty + delta;
+      qty <= 0 ? cart.delete(id) : cart.set(id, {...current, qty});
+      renderCart();
+    }
+    function openCart() {
+      const overlay = document.querySelector('#cart-overlay'); overlay.classList.add('open'); overlay.setAttribute('aria-hidden','false'); document.body.style.overflow = 'hidden';
+    }
+    function closeCart() {
+      const overlay = document.querySelector('#cart-overlay'); overlay.classList.remove('open'); overlay.setAttribute('aria-hidden','true'); document.body.style.overflow = '';
+    }
+    function openCheckout() {
+      if (!cartCount()) return;
+      closeCart();
+      const wrap = document.querySelector('#checkout-wrap'); wrap.classList.add('open'); wrap.setAttribute('aria-hidden','false'); document.body.style.overflow = 'hidden';
+      setTimeout(() => wrap.querySelector('[name="name"]').focus(), 60);
+    }
+    function closeCheckout() {
+      const wrap = document.querySelector('#checkout-wrap'); wrap.classList.remove('open'); wrap.setAttribute('aria-hidden','true'); document.body.style.overflow = '';
+    }
+
+    document.addEventListener('click', event => {
+      const add = event.target.closest('[data-add]');
+      const qty = event.target.closest('[data-qty]');
+      if (add) addToCart(add.dataset.add);
+      if (qty) changeQty(qty.dataset.qty, Number(qty.dataset.delta));
+      if (event.target.closest('[data-open-cart]')) openCart();
+      if (event.target.closest('[data-close-cart]') || event.target.id === 'cart-overlay') closeCart();
+      if (event.target.closest('[data-checkout]')) openCheckout();
+      if (event.target.closest('[data-close-checkout]') || event.target.id === 'checkout-wrap') closeCheckout();
+      if (event.target.closest('[data-finish]')) {
+        document.querySelector('#success-wrap').classList.remove('open'); document.querySelector('#success-wrap').setAttribute('aria-hidden','true'); document.body.style.overflow = ''; renderMenu();
+      }
+    });
+    document.querySelectorAll('[data-filter]').forEach(button => button.addEventListener('click', () => {
+      activeFilter = button.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach(item => item.classList.toggle('active', item === button)); renderMenu();
+    }));
+    document.querySelector('#menu-search').addEventListener('input', renderMenu);
+    document.querySelector('#checkout-form').addEventListener('submit', event => {
+      event.preventDefault();
+      const form = event.currentTarget;
+      if (!form.reportValidity() || !cartCount()) return;
+      const data = new FormData(form);
+      const orderNo = `YR-${String(Date.now()).slice(-6)}`;
+      document.querySelector('[data-order-number]').textContent = orderNo;
+      document.querySelector('[data-success-details]').textContent = `${data.get('name')}，${data.get('pickup')}到店取餐。訂單金額 ${money(cartTotal())}。`;
+      closeCheckout();
+      const success = document.querySelector('#success-wrap'); success.classList.add('open'); success.setAttribute('aria-hidden','false'); document.body.style.overflow = 'hidden';
+      cart.clear(); renderCart(); form.reset();
+    });
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape') { closeCart(); closeCheckout(); }
+    });
+    renderMenu(); renderExtras(); renderCart();
+  </script>
+</body>
+</html>
